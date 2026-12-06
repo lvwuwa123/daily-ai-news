@@ -46,6 +46,8 @@ MD/HTML   JPG   gen_news_video  build_audio   gen_article_video
 
 ## 快速开始
 
+> 第一次上手（连接言序、绑定自己的公众号、拿 `account_id`、推送草稿）请看 [完整使用指南](docs/USAGE.md)。
+
 ### 作为 WorkBuddy Skill 使用
 
 把整个目录放到 `~/.workbuddy/skills/daily-ai-news/`，然后直接对 WorkBuddy 说：

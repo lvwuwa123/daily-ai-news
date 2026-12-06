@@ -65,9 +65,9 @@ If edge-tts is unreachable, `gen_article_video.py` estimates durations from char
 | `audio.voice_volume` | `1.0` | Voice level in the final mix. |
 | `audio.bgm_volume` | `0.12` | Programmatic BGM level. |
 
-## Publishing (optional)
+## Publishing (required when enabled)
 
-Pushing the article draft to a WeChat public account requires the **言序 (yanxu)** connector, which is WorkBuddy-specific. This is entirely optional — without it, the Markdown/HTML article files are complete deliverables.
+Pushing the article draft to a WeChat public account requires the **言序 (yanxu)** connector, which is WorkBuddy-specific. When `publish.enabled` is `false`, skip this step — the Markdown/HTML article files are already complete deliverables. **When `publish.enabled: true`, pushing the draft is a REQUIRED step** (see `SKILL.md` Step 6): do not skip it.
 
 ```json
 "publish": {
