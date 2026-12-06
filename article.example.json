@@ -1,0 +1,49 @@
+{
+  "_comment": "复制本文件为 article.json 后修改。章节式数据，用于把任意文章做成竖屏视频号视频；与 news.json 并列，互不依赖。字段规则见 references/workflow.md。",
+
+  "tag": "skill-intro",
+  "eyebrow": "OPEN SOURCE SKILL",
+  "title": "我把每日AI早报\n做成了一个开源Skill",
+  "subtitle": ["一份 news.json", "文章 · 封面 · 视频 · 标题"],
+  "cover_narration": "我把每日AI早报，做成了一个开源的Skill。一份news.json，自动产出文章、封面、视频和标题。",
+
+  "pages": [
+    {
+      "tag": "PART 01",
+      "title": "重复的活儿\n值得交给流水线",
+      "bullets": ["找新闻 · 写稿 · 排版", "画封面 · 剪视频 · 配音", "想标题 · 配标签"],
+      "narration": "每天做AI早报，最耗人的不是找新闻，而是后面那一整套手工活：排版、画封面、剪视频、配音、想标题。每一步都要人盯着。"
+    },
+    {
+      "tag": "PART 02",
+      "title": "一份 news.json\n驱动一切",
+      "bullets": ["唯一数据源", "文章 / 封面 / 视频 / 标题", "新闻内容不写死在脚本里"],
+      "narration": "核心设计只有一条：一份news.json驱动一切。同一个数据，产出文章、封面、视频和标题，新闻内容不写死在脚本里。"
+    },
+    {
+      "tag": "PART 03",
+      "title": "它能产出什么",
+      "bullets": ["公众号文章 MD + HTML", "1175×500 封面图", "1080×1920 竖屏视频", "标题与话题标签"],
+      "narration": "它能产出公众号文章、封面图、竖屏视频，还有标题和话题标签。默认十条新闻、约九十六秒，条数一变，时长自动缩放。"
+    },
+    {
+      "tag": "PART 04",
+      "title": "怎么用",
+      "bullets": ["放进 skills 目录", "说一句「执行每日AI新闻任务」", "或当独立 Python 工具跑"],
+      "narration": "怎么用？把目录放进skills文件夹，对WorkBuddy说一句：执行每日AI新闻任务。也可以当独立的Python工具，四个脚本依次跑一遍。"
+    },
+    {
+      "tag": "PART 05",
+      "title": "几个设计取舍",
+      "bullets": ["零硬编码，配置全在 config.json", "字体跨平台自动探测", "可选推送言序草稿箱", "数据来源可审计"],
+      "narration": "几个设计取舍：零硬编码，个人配置全在config.json；字体跨平台自动探测；连了言序就能推草稿；数据来源可核查。"
+    }
+  ],
+
+  "closing": {
+    "title": "MIT 开源",
+    "bullets": ["github.com/lvwuwa123/daily-ai-news", "欢迎取用 · 提 issue · PR"],
+    "slogan": "把重复交给流水线，把判断留给自己",
+    "narration": "项目已经MIT开源，仓库地址在屏幕上。如果你也在每天做重复的内容生产，欢迎取用。把重复交给流水线，把判断留给自己。"
+  }
+}

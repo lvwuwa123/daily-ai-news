@@ -47,6 +47,55 @@ def load_data(data_path: str | Path | None = None) -> dict[str, Any]:
     return load_json(p, what="新闻数据")
 
 
+def load_article_data(data_path: str | Path | None = None) -> dict[str, Any]:
+    """加载文章式数据；未传路径时尝试 SKILL_DIR/article.json。"""
+    if data_path:
+        return load_json(data_path, what="文章数据")
+    p = SKILL_DIR / "article.json"
+    if not p.exists():
+        raise FileNotFoundError(
+            "未找到 article.json。请复制 article.example.json 并填入文章结构，"
+            "或用 --data 指定数据文件路径。"
+        )
+    return load_json(p, what="文章数据")
+
+
+REQUIRED_PAGE_FIELDS = ("tag", "title", "bullets", "narration")
+
+
+def validate_article(data: dict[str, Any]) -> list[str]:
+    """返回问题列表；空列表表示数据合法。文章式数据与新闻式并列，规则不同。"""
+    problems: list[str] = []
+    for key in ("tag", "title", "pages"):
+        if not data.get(key):
+            problems.append(f"缺少顶层字段：{key}")
+    pages = data.get("pages") or []
+    if not isinstance(pages, list) or not pages:
+        problems.append("pages 必须是非空数组")
+        return problems
+    for i, page in enumerate(pages):
+        for field in REQUIRED_PAGE_FIELDS:
+            if field not in page:
+                problems.append(f"第 {i + 1} 页缺少字段：{field}")
+        if isinstance(page.get("bullets"), list):
+            if not page["bullets"]:
+                problems.append(f"第 {i + 1} 页的 bullets 不能为空")
+            if len(page["bullets"]) > 5:
+                problems.append(f"第 {i + 1} 页的 bullets 建议不超过 5 条")
+        if isinstance(page.get("title"), str) and len(page["title"].split("\n")) > 3:
+            problems.append(f"第 {i + 1} 页的 title 建议不超过 3 行")
+    return problems
+
+
+def require_valid_article(data: dict[str, Any]) -> None:
+    problems = validate_article(data)
+    if problems:
+        print("文章数据校验未通过：", file=sys.stderr)
+        for p in problems:
+            print("  -", p, file=sys.stderr)
+        raise SystemExit(2)
+
+
 def resolve_out_dir(cfg: dict[str, Any], override: str | Path | None = None) -> Path:
     """解析输出目录：命令行 > 配置 > 默认 ./output（相对当前工作目录）。"""
     raw = str(override or cfg.get("output_dir") or "./output")
@@ -135,6 +184,6 @@ def detect_fonts(cfg: dict[str, Any]) -> tuple[str, str]:
 # ---------------------------------------------------------------- 通用命令行
 def add_common_args(parser) -> None:
     """给各脚本的 argparse 添加统一的 --data / --config / --out 参数。"""
-    parser.add_argument("--data", help="新闻数据 JSON 路径（默认读取 skill 目录下 news.json）")
+    parser.add_argument("--data", help="数据 JSON 路径（新闻式默认 news.json，文章式默认 article.json）")
     parser.add_argument("--config", help="配置文件路径（默认读取 skill 目录下 config.json）")
     parser.add_argument("--out", help="输出目录（覆盖配置中的 output_dir）")

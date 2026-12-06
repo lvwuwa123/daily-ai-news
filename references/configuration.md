@@ -43,7 +43,18 @@ Set explicit paths only if auto-detection fails on an unusual system.
 | `video.news_seconds` | `8` | Duration per news item. |
 | `video.end_seconds` | `8` | Outro scene duration. |
 
-Total duration = cover + hook + (news count × news_seconds) + end. With defaults and 10 items: 4+4+80+8 = **96s**. The audio script reads the same values, so video and voice stay in sync.
+Total duration = cover + hook + (news count × news_seconds) + end. With defaults and 10 items: 4+4+80+8 = **96s**. The audio script reads the same values, so video and voice stay in sync — the voice is sped up (`atempo`) to fit each fixed window.
+
+### Article video
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `article_video.min_scene_seconds` | `4` | Lower bound for any scene. |
+| `article_video.narration_padding` | `1.0` | Silence (seconds) appended after each narration before the scene ends. |
+
+These apply **only** to `gen_article_video.py`. Its scene durations are **not** configured: each is computed as `max(min_scene_seconds, ceil(measured TTS duration + narration_padding))`. The voice is never sped up. `video.width` / `height` / `fps` and all `audio.*` fields are shared with the news video.
+
+If edge-tts is unreachable, `gen_article_video.py` estimates durations from character count (~5.8 Chinese chars/sec) and produces only the silent video.
 
 ### Audio
 
@@ -81,6 +92,6 @@ Publishing creates a **draft**, never a mass send. Deleting/modifying in the acc
 
 ## Offline behavior
 
-- Cover and silent video: fully offline.
-- Dubbed video: needs network for edge-tts synthesis; BGM is generated locally.
-- Article rendering: fully offline.
+- Cover, article rendering and silent news video: fully offline.
+- Dubbed news video: needs network for edge-tts synthesis; BGM is generated locally.
+- `gen_article_video.py`: the dubbed version needs edge-tts; if it is unreachable, the script still produces the silent video with estimated scene durations.

@@ -1,6 +1,7 @@
 # 个人配置与数据（含公众号ID等敏感信息，切勿提交）
 config.json
 news.json
+article.json
 
 # 生成产物
 output/

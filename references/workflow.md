@@ -78,3 +78,31 @@ The recommended combination should pair an 反差冲突 main title (grabs attent
 - [ ] Numbers/dates in narration match the article body.
 - [ ] Titles include all three tone groups and a recommendation.
 - [ ] `date`, `date_tag`, `date_iso` all refer to the same day.
+
+## Appendix — Article videos (article.json)
+
+Article videos use a **separate** data file and renderer. There is no news-gathering step: derive the chapter outline from an existing article instead. See `article.example.json` for a complete example.
+
+### Schema
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| `tag` | string | Output filename tag, e.g. `"skill-intro"`. |
+| `eyebrow` | string | Small line above the cover title. |
+| `title` | string | Cover title; `\n` for line breaks (≤3 lines). |
+| `subtitle` | string[] | Cover bullet lines. |
+| `cover_narration` | string | Spoken script for the cover scene. |
+| `pages` | object[] | Chapter pages, one per article section. |
+| `pages[].tag` | string | e.g. `"PART 01"` — small cyan label. |
+| `pages[].title` | string | `\n` for line breaks, ≤3 lines. |
+| `pages[].bullets` | string[] | 1–5 short points; line spacing auto-adapts to the count. |
+| `pages[].narration` | string | Spoken script for this page. |
+| `closing` | object | `{title, bullets[], slogan, narration}` for the outro. |
+
+### Narration length
+
+Unlike news items, article narrations have **no fixed window** — the scene grows to fit the voice. Still keep each around **40–90 Chinese chars** so the video stays watchable. Long narrations make long scenes; very short ones hit `article_video.min_scene_seconds`.
+
+### Rendering order
+
+`gen_article_video.py` synthesizes TTS first, measures each clip, then renders the silent video and mixes voice + BGM. It produces both `<tag>_文章视频号版.mp4` and `<tag>_文章视频号版_配音版.mp4` in one run.

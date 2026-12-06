@@ -33,6 +33,11 @@
     "news_seconds": 8,
     "end_seconds": 8
   },
+  "article_video": {
+    "min_scene_seconds": 4,
+    "narration_padding": 1.0,
+    "_comment": "仅用于文章式视频：场景时长由口播实测长度决定，min_scene_seconds 是下限，narration_padding 是每段口播后的留白秒数。"
+  },
   "audio": {
     "voice": "zh-CN-XiaoxiaoNeural",
     "rate": "+10%",

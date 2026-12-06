@@ -2,11 +2,13 @@
 
 > 一份 `news.json`，一键生成公众号文章 + 封面图 + 视频号视频（无声/配音）+ 推荐标题话题标签。
 >
+> 也可以把任意文章写成 `article.json`，生成对应的竖屏视频号视频（章节式，无声/配音）。
+>
 > 一个 [WorkBuddy](https://workbuddy.tencent.com/) Skill，也可作为独立 Python 工具使用。
 >
 > GitHub 仓库：[github.com/lvwuwa123/daily-ai-news](https://github.com/lvwuwa123/daily-ai-news) · 作者 lvwuwa123
 
-把每天搜集 AI 新闻、写稿、做封面、剪视频、想标题这套重复流程，抽象成**数据驱动**的一条流水线：你只负责产出结构化的新闻数据，剩下的排版、绘图、配音、合成全部自动完成。
+把每天搜集 AI 新闻、写稿、做封面、剪视频、想标题这套重复流程，抽象成**数据驱动**的一条流水线：你只负责产出结构化的数据，剩下的排版、绘图、配音、合成全部自动完成。
 
 ## 能生成什么
 
@@ -14,25 +16,27 @@
 | --- | --- | --- |
 | 公众号文章 | Markdown 纯文本版 + HTML 内联排版版（可直接粘贴） | 否 |
 | 封面图 | 1175×500 横版，深蓝紫霓虹风格 | 否 |
-| 视频号视频（无声） | 1080×1920 竖版，逐条新闻动画 | 否 |
-| 视频号视频（配音） | 上面加 TTS 人声 + 程序化轻音乐 | 是（edge-tts） |
+| 视频号视频 · 新闻卡片式（无声） | 1080×1920 竖版，逐条新闻动画 | 否 |
+| 视频号视频 · 新闻卡片式（配音） | 上面加 TTS 人声 + 程序化轻音乐 | 是（edge-tts） |
+| 视频号视频 · 文章章节式（无声+配音） | 给任意文章配竖屏视频：封面 + N 章节 + 结尾 | 配音版是 |
 | 标题与话题标签 | 疑问钩子/干货速览/反差冲突三组候选 + 推荐组合 | 否 |
 
-默认 10 条新闻、约 96 秒。**条数、时长、配色、字体、品牌名、输出目录全部可配置**，条数变化时视频时长自动缩放。
+早报默认 10 条新闻、约 96 秒。**条数、时长、配色、字体、品牌名、输出目录全部可配置**。文章视频的时长则由每段口播的实际长度决定。
 
 ## 核心设计
 
 ```
-             news.json（唯一数据源）
-                    │
-     ┌──────────────┼──────────────┬─────────────┐
-     ▼              ▼              ▼             ▼
- render_article  gen_cover    gen_video    build_audio
-     │              │              │             │
-  文章MD/HTML    封面JPG       无声MP4        配音MP4
-     │
-  标题标签MD
+   news.json（新闻式：N 条新闻）        article.json（文章式：封面 + N 章节 + 结尾）
+          │                                    │
+   ┌──────┼────────┬──────────┐                │
+   ▼      ▼        ▼          ▼                ▼
+ 文章    封面   新闻卡片视频  配音合成      章节式视频（无声 + 配音）
+MD/HTML   JPG   gen_news_video  build_audio   gen_article_video
+   │                 固定时长 → 人声调速      口播实测 → 决定场景时长
+ 标题标签MD
 ```
+
+两套数据模型**并列、不合并**：新闻卡片和章节页的内容结构不同，强行统一必然有一方被削足适履。但两者共用同一个 `Renderer`、字体、配色与 BGM，所以看起来是同一个品牌。
 
 - **零硬编码**：没有写死的个人公众号 ID、路径或字体路径。个人配置全在 `config.json`（已 gitignore）。
 - **跨平台**：字体在 Windows 微软雅黑 / macOS PingFang / Linux DejaVu-Noto 之间自动探测。
@@ -48,6 +52,12 @@
 
 Skill 会引导联网抓新闻、写 `news.json`、跑完全套脚本、可选推送草稿、输出标题标签。
 
+要给**已有文章**配视频，说：
+
+> 把这篇文章做成视频号视频
+
+Skill 会从文章提炼章节结构写入 `article.json`，再跑 `gen_article_video.py`。
+
 ### 作为独立 Python 工具使用
 
 ```bash
@@ -58,11 +68,15 @@ pip install -r requirements.txt
 cp config.example.json config.json
 cp news.example.json news.json      # 然后编辑成当天的新闻
 
-# 3. 一键生成（在 skill 目录下执行）
+# 3. 一键生成早报（在 skill 目录下执行）
 python scripts/render_article.py
 python scripts/gen_news_cover.py
 python scripts/gen_news_video.py
 python scripts/build_news_audio.py
+
+# 4. 或者：给一篇文章做视频（用 article.json，一步出无声+配音两版）
+cp article.example.json article.json   # 然后编辑成你的文章结构
+python scripts/gen_article_video.py
 
 # 产物默认在 ./output/
 ```
@@ -96,6 +110,8 @@ python scripts/gen_news_video.py \
 
 完整注释示例见 [`news.example.json`](news.example.json)，字段规则见 [`references/workflow.md`](references/workflow.md)。
 
+**文章视频走另一份数据**：`article.json` 顶层放 `tag` / `eyebrow` / `title` / `subtitle` / `cover_narration` / `closing`，`pages[]` 里每页是 `{tag, title, bullets, narration}`。它不从公众号 HTML 自动解析，而是文章的结构化提纲——由你（或 Agent）从文章章节提炼。完整示例见 [`article.example.json`](article.example.json)，字段规则见 [`references/workflow.md`](references/workflow.md) 的 Appendix。
+
 ## 目录结构
 
 ```
@@ -105,15 +121,17 @@ daily-ai-news/
 ├── LICENSE                     # MIT
 ├── requirements.txt
 ├── config.example.json         # 配置模板（复制为 config.json）
-├── news.example.json           # 带注释的数据示例（复制为 news.json）
+├── news.example.json           # 新闻式数据示例（复制为 news.json）
+├── article.example.json        # 文章式数据示例（复制为 article.json）
 ├── scripts/
 │   ├── common.py               # 公共：配置/数据加载、校验、字体探测
 │   ├── render_article.py       # 文章 MD/HTML + 标题标签
 │   ├── gen_news_cover.py       # 封面图
-│   ├── gen_news_video.py       # 无声视频
-│   └── build_news_audio.py     # 配音合成
+│   ├── gen_news_video.py       # 无声新闻视频 + 共用 Renderer
+│   ├── build_news_audio.py     # 新闻视频配音合成（含 gen_bgm）
+│   └── gen_article_video.py    # 文章 → 竖屏视频（无声 + 配音）
 └── references/
-    ├── workflow.md             # 新闻搜集 SOP 与质量规范
+    ├── workflow.md             # 新闻搜集 SOP、质量规范、文章视频 schema
     └── configuration.md        # 配置项详解 + 言序推送说明
 ```
 
@@ -124,7 +142,8 @@ daily-ai-news/
 - `output_dir` — 产物放哪。
 - `brand.main_title` / `output_prefix` — 你的栏目名与文件名前缀。
 - `fonts` — 自动探测失败时手动指定字体路径。
-- `video.*_seconds` — 各场景时长（改条数后总时长自动变）。
+- `video.*_seconds` — 新闻视频各场景时长（改条数后总时长自动变）。
+- `article_video.min_scene_seconds` / `narration_padding` — 文章视频的时长下限与口播后留白；场景时长本身由口播实测决定。
 - `publish` — 可选，启用言序推送时填公众号 ID（**切勿提交到 Git**）。
 
 完整字段说明见 [`references/configuration.md`](references/configuration.md)。
@@ -132,10 +151,16 @@ daily-ai-news/
 ## FAQ
 
 **Q: 一定要联网吗？**
-封面、文章、无声视频完全离线。只有配音版需要联网（edge-tts 是微软免费 TTS）。BGM 是本地程序生成的，无需音频素材。
+封面、文章、无声视频完全离线。新闻视频的配音版需要联网（edge-tts 是微软免费 TTS），文章视频配音失败时会自动降级为无声版。BGM 是本地程序生成的，无需音频素材。
 
 **Q: 不是 10 条可以吗？**
 可以。条数由 `news.json` 里 `news` 数组长度决定，视频场景数和总时长自动跟着变，口播也逐条对应。3 条、20 条都能跑。
+
+**Q: 能给任意文章做视频吗？**
+能。把文章拆成封面 + 若干章节 + 结尾写进 `article.json`，跑 `gen_article_video.py` 一步出无声版和配音版。注意它不是从 HTML 自动解析，而是你提供结构化提纲；每章的 `narration` 决定该章时长，人声不加速。
+
+**Q: 两种视频有什么区别？**
+新闻卡片式：固定场景时长，人声调速塞进窗口（`atempo`）。文章章节式：先测口播时长、再据此定场景时长，人声原速。前者适合 N 条短讯，后者适合一篇有结构的文章。
 
 **Q: 字体报错怎么办？**
 脚本会跨平台自动找中文字体。若在特殊系统上探测失败，在 `config.json` 的 `fonts` 里填你机器上任意 `.ttf`/`.ttc` 中文字体的绝对路径。
