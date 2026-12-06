@@ -1,6 +1,6 @@
 ---
 name: daily-ai-news
-description: Generate a complete daily AI news digest from a single structured news.json — including a WeChat public-account article (Markdown + HTML), a vertical short-video (silent + dubbed versions), a cover image, and video-title/hashtag suggestions. Also turn an article/chapter-structured article.json into a vertical 视频号 video (silent + dubbed); use this when the user wants a video for an existing article or explainer rather than a news list. This skill should be used when the user asks to run a daily AI news task, produce an AI morning briefing, create a 公众号 AI 早报, generate a 视频号 news video, 把文章做成视频号视频, or batch-produce multi-format content from a list of news items; it also covers setup/onboarding questions (怎么配置 / 绑定公众号 / 连接言序 / how to set up or bind a WeChat account). When publish.enabled is true, pushing the article draft to WeChat via the 言序 (yanxu) connector is a required step (draft only, never broadcast), and both news-video MP4 files must be presented to the conversation. **Setup questions are read-only** — read docs/USAGE.md and answer from it; do NOT gather news, generate any deliverable, or push a draft.
+description: Generate a complete daily AI news digest from a single structured news.json — including a WeChat public-account article (Markdown + HTML), a vertical short-video (silent + dubbed versions), a cover image, and video-title/hashtag suggestions. Also turn an article/chapter-structured article.json into a vertical 视频号 video (silent + dubbed); use this when the user wants a video for an existing article or explainer rather than a news list. This skill should be used when the user says "生成每日AI新闻与视频号视频" (canonical trigger for the full news + 视频号 video pipeline), or asks to run a daily AI news task, produce an AI morning briefing, create a 公众号 AI 早报, generate a 视频号 news video, 把文章做成视频号视频, or batch-produce multi-format content from a list of news items; it also covers setup/onboarding questions (怎么配置 / 绑定公众号 / 连接言序 / how to set up or bind a WeChat account). When publish.enabled is true, pushing the article draft to WeChat via the 言序 (yanxu) connector is a required step (draft only, never broadcast), and both news-video MP4 files must be presented to the conversation. **Setup questions are read-only** — read docs/USAGE.md and answer from it; do NOT gather news, generate any deliverable, or push a draft.
 agent_created: true
 version: 1.1.0
 ---
@@ -13,7 +13,7 @@ Turn one structured `news.json` into a full set of daily-AI-news deliverables. A
 
 ## When to Use
 
-- The user says "执行每日AI新闻任务" / "生成今日AI早报" / "AI早报" / "run daily AI news".
+- The user says "生成每日AI新闻与视频号视频" — the **canonical trigger** for the full pipeline (article + cover + both 视频号 MP4s + titles + draft push); or "执行每日AI新闻任务" / "生成今日AI早报" / "AI早报" / "run daily AI news".
 - The user wants a 公众号 article + 视频号 video + cover generated together from a news list.
 - The user wants to batch-produce multi-format content from structured news data.
 - The user wants a 视频号 video for an **existing article or explainer** (not a news list) — e.g. "把这篇文章做成视频号视频" / "给文章配一条竖屏视频" / "generate an article video".
