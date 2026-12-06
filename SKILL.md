@@ -1,6 +1,6 @@
 ---
 name: daily-ai-news
-description: Generate a complete daily AI news digest from a single structured news.json — including a WeChat public-account article (Markdown + HTML), a vertical short-video (silent + dubbed versions), a cover image, and video-title/hashtag suggestions. Also turn an article/chapter-structured article.json into a vertical 视频号 video (silent + dubbed); use this when the user wants a video for an existing article or explainer rather than a news list. This skill should be used when the user asks to run a daily AI news task, produce an AI morning briefing, create a 公众号 AI 早报, generate a 视频号 news video, 把文章做成视频号视频, or batch-produce multi-format content from a list of news items. When publish.enabled is true, pushing the article draft to WeChat via the 言序 (yanxu) connector is a required step (draft only, never broadcast), and both news-video MP4 files must be presented to the conversation.
+description: Generate a complete daily AI news digest from a single structured news.json — including a WeChat public-account article (Markdown + HTML), a vertical short-video (silent + dubbed versions), a cover image, and video-title/hashtag suggestions. Also turn an article/chapter-structured article.json into a vertical 视频号 video (silent + dubbed); use this when the user wants a video for an existing article or explainer rather than a news list. This skill should be used when the user asks to run a daily AI news task, produce an AI morning briefing, create a 公众号 AI 早报, generate a 视频号 news video, 把文章做成视频号视频, or batch-produce multi-format content from a list of news items; it also covers setup/onboarding questions (怎么配置 / 绑定公众号 / 连接言序 / how to set up or bind a WeChat account). When publish.enabled is true, pushing the article draft to WeChat via the 言序 (yanxu) connector is a required step (draft only, never broadcast), and both news-video MP4 files must be presented to the conversation. **Setup questions are read-only** — read docs/USAGE.md and answer from it; do NOT gather news, generate any deliverable, or push a draft.
 agent_created: true
 version: 1.1.0
 ---
@@ -17,6 +17,7 @@ Turn one structured `news.json` into a full set of daily-AI-news deliverables. A
 - The user wants a 公众号 article + 视频号 video + cover generated together from a news list.
 - The user wants to batch-produce multi-format content from structured news data.
 - The user wants a 视频号 video for an **existing article or explainer** (not a news list) — e.g. "把这篇文章做成视频号视频" / "给文章配一条竖屏视频" / "generate an article video".
+- The user asks a **setup / onboarding question** — how to install, connect the 言序 (yanxu) connector, bind a WeChat public account, obtain `account_id` / `theme_id`, or configure `publish`. **Documentation-only path:** read `docs/USAGE.md` and answer from it, then stop. Do **not** run Steps 2–7 — no news gathering, no generation, no draft push.
 
 ## Core Principle
 
