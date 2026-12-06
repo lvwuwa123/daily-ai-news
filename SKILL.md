@@ -65,6 +65,8 @@ python scripts/gen_article_video.py --data article.json --config config.json
 
 Produces `<tag>_文章视频号版.mp4` (silent) and `<tag>_文章视频号版_配音版.mp4`. **Scene durations are decided by the measured TTS length of each narration** — the voice is never sped up (`atempo` is not used). If edge-tts is unreachable, the script falls back to a silent video with estimated durations. Never hard-code article text into a script.
 
+**Scope boundary (deliberate).** This step produces **only those two MP4 files**. It does **not** produce the 1175×500 horizontal cover JPG, the Markdown/HTML article, or the title/hashtag candidates — those belong to Step 4 (`gen_news_cover.py`) and Step 3 / Step 7 (`render_article.py`), and must not be folded into `gen_article_video.py`. The `draw_cover` scene is the video's first frame, not the cover image. Keep this boundary so every deliverable has exactly one source and each video type has one unambiguous trigger.
+
 ### Step 6 — Optional: push article draft to WeChat
 
 If `config.json` has `publish.enabled: true` and a 言序 (yanxu) connector is available, use the yanxu tools to publish the draft. Read `references/configuration.md` → "Publishing" for the exact tool sequence. If not configured, skip — the Markdown/HTML article files are already complete deliverables.
