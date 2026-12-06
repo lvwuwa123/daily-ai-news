@@ -1,0 +1,49 @@
+{
+  "_comment": "复制本文件为 config.json 后修改。带 _comment 的字段仅为说明，可删除。所有字段都有默认值，只需改你关心的。",
+
+  "output_dir": "./output",
+  "brand": {
+    "main_title": "每日AI早报",
+    "eyebrow": "DAILY AI BRIEF",
+    "output_prefix": "每日AI早报"
+  },
+  "fonts": {
+    "bold": "auto",
+    "regular": "auto"
+  },
+  "palette": {
+    "bg": [8, 12, 24],
+    "cyan": [0, 212, 255],
+    "gold": [245, 197, 66],
+    "white": [240, 244, 252],
+    "gray": [150, 166, 192],
+    "dim": [70, 86, 112],
+    "dot": [14, 20, 38]
+  },
+  "cover": {
+    "width": 1175,
+    "height": 500
+  },
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 20,
+    "cover_seconds": 4,
+    "hook_seconds": 4,
+    "news_seconds": 8,
+    "end_seconds": 8
+  },
+  "audio": {
+    "voice": "zh-CN-XiaoxiaoNeural",
+    "rate": "+10%",
+    "voice_volume": 1.0,
+    "bgm_volume": 0.12
+  },
+  "publish": {
+    "enabled": false,
+    "account_id": "",
+    "account_name": "",
+    "theme_id": "neon",
+    "_comment": "仅在已连接言序(yanxu)连接器时有效。enabled=true 会用言序工具把文章推到公众号草稿箱。切勿把真实 account_id 提交到 Git。"
+  }
+}

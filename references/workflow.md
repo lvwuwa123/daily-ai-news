@@ -1,0 +1,80 @@
+# News Gathering Workflow (SOP)
+
+This reference describes how to produce a high-quality `news.json`. It is the intellectual core of the skill — the scripts only render what this step collects.
+
+## 1. Gathering
+
+- Use web search with a freshness filter (last 1–2 days) for "AI news / 大模型 / 人工智能 / 最新发布".
+- Run multiple searches from different angles: model releases, funding, policy, chips, research, industry.
+- Target **10 items** (configurable). Each item must be **cross-verified by ≥2 independent sources** before inclusion.
+- Avoid repeating items from the previous day's digest. If the user runs the task twice in one day, confirm before regenerating.
+
+## 2. Item Schema — field by field
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| `no` | string | Two-digit sequence: "01", "02", ... |
+| `category` | string | Short tag, 3–5 chars: 国产开源 / 资本动向 / 大厂产品 / 安全治理 / 芯片算力 / 科研突破 / 具身智能 ... |
+| `title` | string | Punchy, ≤16 Chinese chars. It renders large on the video card. |
+| `points` | string[] | Exactly **3** short bullet points, each ≤18 chars, the "so what" of the item. |
+| `source` | string | "来源：A / B" — list the verified sources. |
+| `narration` | string | Spoken TTS script for this item. See length guidance below. |
+| `body` | string | Full article paragraph, 100–200 chars, keeps a newsroom tone, ends with a insight sentence. |
+
+## 3. Narration Length Guidance (important)
+
+The dubbed video gives each news item a fixed time window (`video.news_seconds`, default 8s). edge-tts speaks Chinese at roughly **5.5–6 chars/second** at `rate=+10%`. To keep the voice natural (atempo < 1.8):
+
+- Keep each `narration` around **45–70 Chinese chars**.
+- Lead with "第N，" then the core fact + one number + one takeaway.
+- Cut filler words, English acronyms spelled out, and long clauses. If a narration is too long, the audio script speeds it up — audible as rushed speech.
+
+Example (good):
+```
+第一，OpenAI连发六篇论文，宣称证伪四维光滑庞加莱猜想，两条数学路线构造奇异四维球面，还附四十五万行Lean证明，尚待独立验证。
+```
+
+Example (too long — will sound rushed):
+```
+第一，OpenAI在公开数学仓库一口气发布了六篇论文，宣称证伪了悬置半个多世纪的光滑四维庞加莱猜想，论文作者栏只有OpenAI一个名字，用Khovanov同调和非阿贝尔单极子两条独立路线构造出了奇异四维球面，还推导出无穷多个反例。
+```
+
+## 4. Top-level Fields
+
+| Field | Purpose |
+| --- | --- |
+| `date` | e.g. "12月6日" — used in video cover, hook, narration. |
+| `weekday` | e.g. "星期日" — appended to cover date. |
+| `date_tag` | e.g. "12.6" — part of output filenames. |
+| `date_iso` | e.g. "2026-12-06" — fallback filename tag / cover tag. |
+| `headline` | e.g. "10件大事，一文速览" — cover subtitle + narration intro. |
+| `abstract` | One-sentence summary for the article header. |
+| `lead` | Article opening paragraph. |
+| `cover_keywords` | 4 keywords on the cover bottom-right, separated by " · ". |
+| `closing` | Article "写在最后" section. |
+| `closing_narration` | Spoken outro (defaults to a standard line if omitted). |
+| `closing_screen` | `{q, a, sub}` for the final video card. |
+| `disclaimer` | Usually "本文信息来自公开新闻渠道交叉验证…不构成投资建议。" |
+| `titles` | Object with three arrays: 疑问钩子型 / 干货速览型 / 反差冲突型. |
+| `recommended` | One recommended title + cover subtitle combination. |
+| `hashtags` | Space-separated hashtags string. |
+
+## 5. Video Title Craft
+
+Produce candidates in three tones (3 each):
+
+- **疑问钩子型** — a surprising question that demands an answer.
+- **干货速览型** — date + "N件大事" + what's covered.
+- **反差冲突型** — juxtapose two opposing facts from the day's news.
+
+The recommended combination should pair an 反差冲突 main title (grabs attention) with a 干货速览 cover subtitle (reassures and drives completion).
+
+## 6. Quality Checklist
+
+- [ ] 10 items, each cross-verified.
+- [ ] No items repeated from the previous day.
+- [ ] All 3 points per item are distinct and factual.
+- [ ] Every narration is 45–70 chars.
+- [ ] Numbers/dates in narration match the article body.
+- [ ] Titles include all three tone groups and a recommendation.
+- [ ] `date`, `date_tag`, `date_iso` all refer to the same day.

@@ -1,0 +1,26 @@
+# 个人配置与数据（含公众号ID等敏感信息，切勿提交）
+config.json
+news.json
+
+# 生成产物
+output/
+*.mp4
+*.mp3
+*.wav
+*.jpg
+*.png
+news_cover_*.jpg
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 打包产物
+dist/
