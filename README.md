@@ -42,7 +42,7 @@ MD/HTML   JPG   gen_news_video  build_audio   gen_article_video
 
 - **零硬编码**：没有写死的个人公众号 ID、路径或字体路径。个人配置全在 `config.json`（已 gitignore）。
 - **跨平台**：字体在 Windows 微软雅黑 / macOS PingFang / Linux DejaVu-Noto 之间自动探测。
-- **可选推送**：如果在 WorkBuddy 里连接了言序（yanxu）连接器，可把文章草稿自动推到公众号；没有也不影响本地产出。
+- **推送开关**：`config.json` 里 `publish.enabled: true` 且连接了言序（yanxu）时，每次执行都会把文章草稿推进公众号（只建草稿、不群发）；关闭或未连接则跳过，不影响本地产物。
 
 ## 快速开始
 
@@ -52,7 +52,7 @@ MD/HTML   JPG   gen_news_video  build_audio   gen_article_video
 
 > 执行每日 AI 新闻任务
 
-Skill 会引导联网抓新闻、写 `news.json`、跑完全套脚本、可选推送草稿、输出标题标签。
+Skill 会引导联网抓新闻、写 `news.json`、跑完全套脚本；`publish.enabled: true` 时**必做**推草稿到公众号（只建草稿、不群发），并把无声版 + 配音版两条 MP4 **直接输出到对话**供查看下载，最后输出标题与话题标签。
 
 要给**已有文章**配视频，说：
 

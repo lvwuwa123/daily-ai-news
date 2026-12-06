@@ -1,6 +1,6 @@
 ---
 name: daily-ai-news
-description: Generate a complete daily AI news digest from a single structured news.json — including a WeChat public-account article (Markdown + HTML), a vertical short-video (silent + dubbed versions), a cover image, and video-title/hashtag suggestions. Also turn an article/chapter-structured article.json into a vertical 视频号 video (silent + dubbed); use this when the user wants a video for an existing article or explainer rather than a news list. This skill should be used when the user asks to run a daily AI news task, produce an AI morning briefing, create a 公众号 AI 早报, generate a 视频号 news video, 把文章做成视频号视频, or batch-produce multi-format content from a list of news items. Optionally push the article draft to a WeChat account via the 言序 (yanxu) connector when configured.
+description: Generate a complete daily AI news digest from a single structured news.json — including a WeChat public-account article (Markdown + HTML), a vertical short-video (silent + dubbed versions), a cover image, and video-title/hashtag suggestions. Also turn an article/chapter-structured article.json into a vertical 视频号 video (silent + dubbed); use this when the user wants a video for an existing article or explainer rather than a news list. This skill should be used when the user asks to run a daily AI news task, produce an AI morning briefing, create a 公众号 AI 早报, generate a 视频号 news video, 把文章做成视频号视频, or batch-produce multi-format content from a list of news items. When publish.enabled is true, pushing the article draft to WeChat via the 言序 (yanxu) connector is a required step (draft only, never broadcast), and both news-video MP4 files must be presented to the conversation.
 agent_created: true
 version: 1.1.0
 ---
@@ -52,6 +52,8 @@ python scripts/build_news_audio.py --data news.json --config config.json
 
 These produce the horizontal cover JPG, the silent vertical MP4, and the dubbed MP4. Scene count and duration scale automatically with the number of news items. Dubbed audio needs network access (edge-tts); the silent video and cover work fully offline.
 
+**Deliver the videos.** Present **both** MP4 files (silent and dubbed) to the conversation after generation. They are user-facing deliverables, not merely files left in the output directory.
+
 ### Step 5 — Alternative: generate a video for an article
 
 When the request is a video **for an existing article** rather than a daily digest, derive a chapter outline from the article's sections and write it into `article.json` (see `article.example.json`):
@@ -67,9 +69,9 @@ Produces `<tag>_文章视频号版.mp4` (silent) and `<tag>_文章视频号版_�
 
 **Scope boundary (deliberate).** This step produces **only those two MP4 files**. It does **not** produce the 1175×500 horizontal cover JPG, the Markdown/HTML article, or the title/hashtag candidates — those belong to Step 4 (`gen_news_cover.py`) and Step 3 / Step 7 (`render_article.py`), and must not be folded into `gen_article_video.py`. The `draw_cover` scene is the video's first frame, not the cover image. Keep this boundary so every deliverable has exactly one source and each video type has one unambiguous trigger.
 
-### Step 6 — Optional: push article draft to WeChat
+### Step 6 — Push article draft to WeChat (required when enabled)
 
-If `config.json` has `publish.enabled: true` and a 言序 (yanxu) connector is available, use the yanxu tools to publish the draft. Read `references/configuration.md` → "Publishing" for the exact tool sequence. If not configured, skip — the Markdown/HTML article files are already complete deliverables.
+**When `config.json` has `publish.enabled: true`, this step is REQUIRED — do not skip it.** Use the yanxu tools to push the draft to the configured account. This creates a **draft only**; never broadcast. Read `references/configuration.md` → "Publishing" for the exact tool sequence. If `publish.enabled` is false, skip — the Markdown/HTML article files are already complete deliverables.
 
 ### Step 7 — Output video titles and hashtags
 
