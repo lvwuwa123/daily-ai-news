@@ -98,6 +98,7 @@ Install once: `pip install -r requirements.txt` (Pillow, imageio-ffmpeg, edge-tt
 - `scripts/gen_article_video.py` — chapter-style article → vertical video (silent + dubbed), TTS-driven scene durations.
 - `references/workflow.md` — full news-gathering SOP, quality rules, and article-video schema.
 - `references/configuration.md` — every config field explained, including optional 言序 publishing.
+- `docs/USAGE.md` — end-to-end setup guide for new users: install, connect the 言序 (yanxu) connector, bind a WeChat public account (admin QR scan), obtain `account_id` / `theme_id`, configure `publish`, run the first digest and the draft-push tool sequence, plus troubleshooting. **Consult this for any setup, connector-authorization or account-binding question.**
 - `news.example.json` — annotated news data schema with sample items.
 - `article.example.json` — annotated chapter-style data schema for article videos.
 - `config.example.json` — annotated configuration template.
