@@ -3,6 +3,8 @@
 > 一份 `news.json`，一键生成公众号文章 + 封面图 + 视频号视频（无声/配音）+ 推荐标题话题标签。
 >
 > 一个 [WorkBuddy](https://workbuddy.tencent.com/) Skill，也可作为独立 Python 工具使用。
+>
+> GitHub 仓库：[github.com/lvwuwa123/daily-ai-news](https://github.com/lvwuwa123/daily-ai-news) · 作者 lvwuwa123
 
 把每天搜集 AI 新闻、写稿、做封面、剪视频、想标题这套重复流程，抽象成**数据驱动**的一条流水线：你只负责产出结构化的新闻数据，剩下的排版、绘图、配音、合成全部自动完成。
 
