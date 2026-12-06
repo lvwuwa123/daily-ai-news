@@ -34,6 +34,13 @@ Copy `config.example.json` to `config.json` and fill in personal values (output 
 
 Search the web for the day's AI news. Cross-verify each item with multiple sources. Produce **10 items** by default, each with: `no`, `category`, `title`, `points` (3), `source`, `narration` (spoken script for TTS), `body` (full article paragraph). Fill top-level fields (`date`, `weekday`, `date_tag`, `headline`, `abstract`, `lead`, `cover_keywords`, `closing`, `titles`, `hashtags`, etc.). Write the result to `news.json`. Read `references/workflow.md` for the full SOP and quality rules.
 
+**Baseline + incremental replacement (default sourcing strategy).** Re-collecting all 10 items from scratch every day is wasteful and lets issues drift; re-publishing the sample unchanged misses the day's biggest stories. Use a **structural baseline** instead:
+
+- **Baseline = the shape, not the news.** Treat `news.example.json` as the reference for the contract: 10 items, 3 points each, 45–70-char narrations, three title groups of 3. It fixes shape and pacing, not the news itself. Search and verify the day's news as above, then fit it into that shape — no script or config change is needed.
+- **Incremental verification.** Still cross-verify every retained item (≥2 independent sources). Replace only items that are stale or clearly outweighed; do not re-rank the whole issue.
+- **Replacement threshold.** Swap an item only if the candidate is reported by **≥3 independent sources** (one stricter than the ≥2 inclusion bar) **and** is relevant to the day's main thread. Keep item count, `points` count and narration length unchanged.
+- Cost scales with the *delta*, not with all 10 items. List the actual sources in each `source` field so the decision stays auditable.
+
 ### Step 3 — Render article and titles
 
 ```bash

@@ -9,6 +9,17 @@ This reference describes how to produce a high-quality `news.json`. It is the in
 - Target **10 items** (configurable). Each item must be **cross-verified by ≥2 independent sources** before inclusion.
 - Avoid repeating items from the previous day's digest. If the user runs the task twice in one day, confirm before regenerating.
 
+### Baseline + incremental replacement (default)
+
+Rebuilding all 10 items from scratch on every run is wasteful and lets issues drift; re-publishing the sample unchanged misses the day's biggest stories. Use a **structural baseline** — the baseline is a *contract*, not a set of news items:
+
+- `news.example.json` is the reference for the contract: **10 items, 3 points each, 45–70-char narrations, three title groups**. It fixes shape and pacing, not the news itself — every retained item still needs §1-level verification, so a long-running daily task does not conflict with "avoid repeating the previous day's digest".
+- Search the day's news as above, then fit the verified items into that shape. Replace only items that are stale or clearly outweighed; keep the rest after re-verification. Do not re-rank the whole issue.
+- **Replacement bar:** a candidate must be reported by **≥3 independent sources** (stricter than the ≥2 inclusion bar in §1) **and** be relevant to the day's main thread. Keep item count, `points` count and narration length unchanged so no script or config edit is needed.
+- Record the actual sources in `source` (already required by §2) so the choice stays auditable.
+
+Cost scales with the *delta*, not with all 10 items; the fixed contract keeps issues consistent across a month of daily runs.
+
 ## 2. Item Schema — field by field
 
 | Field | Type | Rules |
@@ -72,6 +83,7 @@ The recommended combination should pair an 反差冲突 main title (grabs attent
 ## 6. Quality Checklist
 
 - [ ] 10 items, each cross-verified.
+- [ ] Baseline strategy applied: retained items re-verified; every replacement met the ≥3-source threshold.
 - [ ] No items repeated from the previous day.
 - [ ] All 3 points per item are distinct and factual.
 - [ ] Every narration is 45–70 chars.
