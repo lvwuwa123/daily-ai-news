@@ -26,11 +26,13 @@ Cost scales with the *delta*, not with all 10 items; the fixed contract keeps is
 | --- | --- | --- |
 | `no` | string | Two-digit sequence: "01", "02", ... |
 | `category` | string | Short tag, 3–5 chars: 国产开源 / 资本动向 / 大厂产品 / 安全治理 / 芯片算力 / 科研突破 / 具身智能 ... |
-| `title` | string | Punchy, ≤16 Chinese chars. It renders large on the video card. |
-| `points` | string[] | Exactly **3** short bullet points, each ≤18 chars, the "so what" of the item. |
-| `source` | string | "来源：A / B" — list the verified sources. |
+| `title` | string | Short headline, ≤16 Chinese chars. Used on the **video card** only. Keep it punchy. |
+| `flash_title` | string | **Article only (recommended).** 36氪式「标题即事实」完整陈述句, ~20–35 chars, e.g. "OpenAI凌晨发布GPT-6.3，首次原生理解音视频、可自主工作24小时". Used as the article's 速览条 and per-item heading. Falls back to `title` when absent — but always supply it so the article reads like a news flash, not a label. |
+| `points` | string[] | Exactly **3** short bullet points, each ≤18 chars, the "so what" of the item. Video card + fallback only. |
+| `source` | string | "来源：A / B" — list the verified sources. Rendered as "（A / B）" in the article. |
 | `narration` | string | Spoken TTS script for this item. See length guidance below. |
 | `body` | string | Full article paragraph, 100–200 chars, keeps a newsroom tone, ends with a insight sentence. |
+| `comment` / `highlights` | legacy | 傅盛式字段（犀利点评 / 数据卡片）。快讯式文章**不渲染**，可留在数据中供视频/历史版本使用。 |
 
 ## 3. Narration Length Guidance (important)
 
@@ -59,8 +61,11 @@ Example (too long — will sound rushed):
 | `date_tag` | e.g. "12.6" — part of output filenames. |
 | `date_iso` | e.g. "2026-12-06" — fallback filename tag / cover tag. |
 | `headline` | e.g. "10件大事，一文速览" — cover subtitle + narration intro. |
-| `abstract` | One-sentence summary for the article header. |
-| `lead` | Article opening paragraph. |
+| `digest_headline` | **Article only.** 串烧主标题 for the 9点1氪-style article (e.g. "GPT-6.3首秀、英伟达改收租、Meta造出读心解码器"). Falls back to the part of `abstract` before "……". |
+| `author` | **Article only.** "整理丨" 署名 (defaults to `brand.author`, then "爪哇手记"). |
+| `abstract` | One-sentence summary — used as WeChat draft abstract and as `digest_headline` fallback. |
+| `lead` / `one_liner` / `slogan` / `signoff` | Legacy 傅盛-style fields. Kept in data for backward-compat but **not rendered** in the 快讯式 article. |
+| `column_name` | Optional override for the article header brand title (defaults to `brand.main_title` in config). |
 | `cover_keywords` | 4 keywords on the cover bottom-right, separated by " · ". |
 | `closing` | Article "写在最后" section. |
 | `closing_narration` | Spoken outro (defaults to a standard line if omitted). |
@@ -69,6 +74,37 @@ Example (too long — will sound rushed):
 | `titles` | Object with three arrays: 疑问钩子型 / 干货速览型 / 反差冲突型. |
 | `recommended` | One recommended title + cover subtitle combination. |
 | `hashtags` | Space-separated hashtags string. |
+
+## 4b. Article Layout Format (36氪《9点1氪》快讯式)
+
+`render_article.py` renders the 公众号 article in a clean, news-flash layout modeled on 36氪's 《9点1氪》. Shape:
+
+```
+每日AI早报：GPT-6.3首秀、英伟达改收租、Meta造出读心解码器…  ← column + digest_headline
+2026年12月12日 星期六　｜　整理丨爪哇手记                    ← date_line + author
+
+---
+今日要闻                                                    ← 编号速览列表
+01 GPT-6.3首发　02 英伟达只租不卖　…　10 美收紧密码学研究    ← 每条 no + title
+---
+
+01 OpenAI发GPT-6.3                                          ← 编号 + title（加粗）
+正文段落（body）……
+（财联社 / IT之家 / ChatHome）                              ← source 去「来源：」前缀，括号包裹
+
+…… × 10
+
+本文信息来自公开新闻渠道交叉验证……                          ← disclaimer（无 END 落款）
+```
+
+Rules:
+- **串烧主标题** `digest_headline`: 3–5 个当日最重磅看点，用顿号/逗号串起，不写「10件大事一文速览」这类套话（那是视频标题，不是文章主标题）。缺省时从 `abstract` 的「……」前段自动提取。
+- **整理署名** `author`: data 或 `config.brand.author`，默认「爪哇手记」。
+- **今日要闻** 速览列表: 直接由 10 条 `no` + `title` 生成，无需额外字段。
+- **每条正文** 只有三段：加粗编号标题 → `body` → `（来源）`。**不渲染** `category` / `highlights` / `comment` / `one_liner` / `signoff`——这些字段可留在数据里（视频与历史版本仍可能用），但快讯式文章不展示。
+- **来源**: 写作「来源：A / B」，渲染时自动去掉「来源：」并用中文括号包裹为「（A / B）」。
+- Light theme, near-black text, minimal dividers for clean WeChat rendering; the dark neon palette stays for cover/video only.
+- All new fields are optional and fall back gracefully, so older `news.json` files still render in the new style.
 
 ## 5. Video Title Craft
 
@@ -86,6 +122,7 @@ The recommended combination should pair an 反差冲突 main title (grabs attent
 - [ ] Baseline strategy applied: retained items re-verified; every replacement met the ≥3-source threshold.
 - [ ] No items repeated from the previous day.
 - [ ] All 3 points per item are distinct and factual.
+- [ ] Every item has a `flash_title` written as a complete factual sentence (标题即事实), ~20–35 chars.
 - [ ] Every narration is 45–70 chars.
 - [ ] Numbers/dates in narration match the article body.
 - [ ] Titles include all three tone groups and a recommendation.

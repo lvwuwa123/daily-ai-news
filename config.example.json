@@ -5,6 +5,9 @@
   "brand": {
     "main_title": "每日AI早报",
     "eyebrow": "DAILY AI BRIEF",
+    "slogan": "每天2分钟 · 看懂AI圈新鲜事",
+    "signoff": "关注我，每天带你读懂AI",
+    "author": "爪哇手记",
     "output_prefix": "每日AI早报"
   },
   "fonts": {
